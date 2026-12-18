@@ -201,7 +201,6 @@ function makeDev(d) {
 }
 // Vínculo de datos: posición guardada por el usuario
 const KEY = 'ed3-posiciones-v2';
-try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const d of D) if (s[d.id]) d.p = s[d.id]; } catch (e) {}
 
 // ---------- Etiquetas HTML ----------
 const lblBox = document.getElementById('labels'); const LBL = [];
@@ -437,7 +436,7 @@ const STEPS = [
     ${big([['1216', 'estudiantes con clases en el edificio'], ['282', 'estudiantes a la vez en el pico (miércoles, 14:00 a 16:00)'], ['204', 'de ellos en la planta alta'], ['17', 'puntos de acceso en el rediseño', CSS.pa]])}
     <p>Gira el modelo con el mouse o el dedo. Con los botones de arriba puedes quitar los techos, cortar el edificio en la planta baja, ocultar el cableado o ver la cobertura Wi-Fi.</p>
     ${chips([['Internet y proveedores', CSS.net], ['Borde', CSS.edge], ['Núcleo', CSS.core], ['Acceso planta alta', CSS.pa], ['Acceso planta baja', CSS.pb]])}
-    <p class="small">Los ambientes siguen la distribución real del edificio. Los AP, cámaras y gabinetes se pueden mover con «Ajustar ubicaciones».</p>` },
+    <p class="small">Los ambientes siguen la distribución real del edificio.</p>` },
   { t: 'La red actual', cam: [[-20, 34, 40], [2, 1, -2]], era: 'old', view: 'open', wifi: true, flow: [['APo1', 'IDF1o', 'SWOLD', 'RTOLD', 'ISP1', 'NET'], 0xd32f2f],
     h: `<p>Todo el tráfico externo depende de tres elementos en serie. Si falla cualquiera, nadie en el ED3 sale a internet.</p>
     <ul><li><b>Fibra con una sola ruta</b> desde la ciudadela, que ya sufrió cortes.</li><li><b>Un router Cisco serie 1700</b>, sin soporte del fabricante.</li><li><b>El centro de datos de la ciudadela</b>, por donde pasa todo.</li></ul>
@@ -528,12 +527,11 @@ function dimOthers() {
 // ---------- Controles de la barra ----------
 const $ = id => document.getElementById(id);
 function setView(v) { st.view = v; for (const k of ['all', 'open', 'pb']) $('v-' + k).setAttribute('aria-pressed', k === v); applyVisibility(); }
-function setTog(k, on) { st[k] = on; $({ labels: 't-lbl', cab: 't-cab', wifi: 't-wifi', edit: 't-edit' }[k]).setAttribute('aria-pressed', on); applyVisibility(); }
+function setTog(k, on) { st[k] = on; $({ labels: 't-lbl', cab: 't-cab', wifi: 't-wifi' }[k]).setAttribute('aria-pressed', on); applyVisibility(); }
 $('v-all').onclick = () => setView('all'); $('v-open').onclick = () => setView('open'); $('v-pb').onclick = () => setView('pb');
 $('t-lbl').onclick = () => setTog('labels', !st.labels);
 $('t-cab').onclick = () => setTog('cab', !st.cab);
 $('t-wifi').onclick = () => setTog('wifi', !st.wifi);
-$('t-edit').onclick = () => { setTog('edit', !st.edit); $('edit').style.display = st.edit ? 'block' : 'none'; dumpPos(); };
 $('prev').onclick = () => go(step - 1);
 $('next').onclick = () => go(step === STEPS.length - 1 ? 0 : step + 1);
 addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return; if (e.key === 'ArrowRight') go(step + 1); if (e.key === 'ArrowLeft') go(step - 1); });
@@ -566,7 +564,7 @@ renderer.domElement.addEventListener('pointermove', e => {
   if (ray.ray.intersectPlane(drag.plane, q)) { drag.d.p = [+(q.x + CX).toFixed(2), +(-q.z + CY).toFixed(2), drag.d.p[2]]; meshes.get(drag.d.id).position.copy(T(drag.d.p)); }
 });
 renderer.domElement.addEventListener('pointerup', e => {
-  if (drag) { drag = null; ctl.enabled = true; savePos(); rebuildLinks(); applyVisibility(); if (STEPS[step].sim) simulate(Object.keys(SIM).find(k => (k || null) === st.fail) ?? ''); else if (STEPS[step].flow) setFlow(STEPS[step].flow[0], STEPS[step].flow[1]); return; }
+  if (drag) { drag = null; ctl.enabled = true; rebuildLinks(); applyVisibility(); if (STEPS[step].sim) simulate(Object.keys(SIM).find(k => (k || null) === st.fail) ?? ''); else if (STEPS[step].flow) setFlow(STEPS[step].flow[0], STEPS[step].flow[1]); return; }
   if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
   const d = pick(e); if (!d) { $('info').style.display = 'none'; return; }
   showInfo(d);
@@ -577,11 +575,6 @@ function showInfo(d) {
   $('info-b').innerHTML = `<h3>${d.n}</h3><div class="small" style="color:${CSS[d.l]};font-weight:600;margin-bottom:6px">${layer}</div><dl>${rows}</dl>`;
   $('info').style.display = 'block';
 }
-function savePos() { const o = {}; for (const d of D) if (d.p.join() !== d.p0.join()) o[d.id] = d.p; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} dumpPos(); }
-function dumpPos() { const o = {}; for (const d of D) if (d.p.join() !== d.p0.join()) o[d.id] = d.p; $('edit-t').value = JSON.stringify(o, null, 1); $('edit-m').textContent = Object.keys(o).length + ' equipos movidos'; }
-$('edit-c').onclick = async () => { try { await navigator.clipboard.writeText($('edit-t').value); $('edit-m').textContent = 'Copiado'; } catch (e) { $('edit-t').select(); $('edit-m').textContent = 'Selecciona el texto y cópialo'; } };
-$('edit-r').onclick = () => { for (const d of D) { d.p = d.p0.slice(); meshes.get(d.id).position.copy(T(d.p)); } try { localStorage.removeItem(KEY); } catch (e) {} rebuildLinks(); applyVisibility(); dumpPos(); };
-
 // ---------- Bucle ----------
 const tmp = new THREE.Vector3();
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
@@ -627,7 +620,6 @@ const short = d => d.t === 'ap' && d.e === 'new' ? d.id.replace(/^P[AB]-/, '') :
   for (const R of AMB.filter(R => R.n)) { const c = R.q.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]); addLabel(R.n, [c[0], c[1], R.z + 2.9], 'room'); LBL[LBL.length - 1].room = R.z; }
   addLabel('Patio central', [10.5, 7.6, 0.2], 'room'); LBL[LBL.length - 1].room = 0;
   for (const d of D) addLabel(short(d), null, 'dev', CSS[d.l], d);
-  dumpPos();
   const h = location.hash.match(/^#paso-(\d+)$/);
   go(h ? +h[1] - 1 : 0);
   resize(); requestAnimationFrame(frame);

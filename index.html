@@ -45,7 +45,6 @@ header p{margin:0;color:var(--mute);font-size:14px}
     <button class="tog" id="t-lbl" aria-pressed="true">Nombres</button>
     <button class="tog" id="t-cab" aria-pressed="true">Cableado</button>
     <button class="tog" id="t-wifi" aria-pressed="false">Cobertura Wi-Fi</button>
-    <button class="tog" id="t-edit" aria-pressed="false">Ajustar ubicaciones</button>
   </div>
 </header>
 
@@ -97,9 +96,6 @@ nav.pn #next{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #info .x{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;background:transparent;font-size:22px}
 #info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0}
 #info dt{color:var(--mute)}#info dd{margin:0}
-#edit{position:absolute;left:12px;bottom:12px;right:12px;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:none;font-size:14px}
-#edit textarea{width:100%;height:90px;font:12px/1.4 ui-monospace,monospace;margin:6px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
-#edit button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
 #load{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:var(--mute)}
 .hint{position:absolute;left:12px;top:12px;font-size:13px;color:var(--mute);background:var(--card);padding:4px 10px;border-radius:8px;border:1px solid var(--line)}
 @media (max-width:860px){
@@ -114,11 +110,6 @@ nav.pn #next{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   <div id="labels"></div>
   <div class="hint" id="hint">Arrastra para girar · rueda o pellizco para acercar · clic en un equipo para ver sus datos</div>
   <div id="info" role="dialog" aria-label="Datos del equipo"><button class="x" id="info-x" aria-label="Cerrar">×</button><div id="info-b"></div></div>
-  <div id="edit">
-    <b>Ajustar ubicaciones</b> · Arrastra cualquier equipo para moverlo en su planta. Las posiciones se guardan en este navegador.
-    <textarea id="edit-t" readonly aria-label="Posiciones en JSON"></textarea>
-    <button id="edit-c">Copiar posiciones</button> <button id="edit-r">Volver a las originales</button> <span id="edit-m" class="small"></span>
-  </div>
 </main>
 </div>
 
