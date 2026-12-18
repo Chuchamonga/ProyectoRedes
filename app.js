@@ -13,6 +13,9 @@ const inner = x => x < 25.7 ? 10.4 + 0.127 * (x - 10) : 13.1;
 const outer = x => 15.5 + 0.165 * (x - 10);
 const cPA = x => +((inner(x) + outer(x)) / 2).toFixed(2);
 
+const gIn = x => 10.5 + 0.17 * (x - 10) + 0.15, gOut = x => 15.5 + 0.165 * (x - 10) - 0.25;
+const uIn = x => x < 25.7 ? 10.5 + 0.127 * (x - 10) + 0.15 : 13.25, uOut = gOut;
+const band = (a, b, fi, fo) => [[a, fi(a)], [b, fi(b)], [b, fo(b)], [a, fo(a)]];
 const ROOMS = [
   ['Lab. CISCO', 4.6, 2.3, 0], ['Secretaría y Dirección', 10.6, 2.3, 0], ['MDF · Servidores', 14.3, 3.9, 0],
   ['Sala de docentes', 18.2, 2.3, 0], ['Lab. LLIKA', 24.6, 2.3, 0], ['L SIS 4', 24, 7.2, 0],
@@ -24,39 +27,40 @@ const ROOMS = [
 const D = [
   { id: 'NET', n: 'Internet', t: 'cloud', l: 'net', e: 'both', p: [14, -16, 7] },
   { id: 'ISP1', n: 'Centro de datos de la ciudadela', t: 'isp', l: 'net', e: 'both', p: [-9, 3.5, 0.6], d: { 'Función': 'Proveedor 1: la fibra actual del edificio', 'Ruta': 'Entra por el lado oeste' } },
-  { id: 'ISP2', n: 'Proveedor 2', t: 'isp', l: 'net', e: 'new', p: [34, -7, 0.6], d: { 'Función': 'Segunda salida a internet', 'Ruta': 'Entra por el lado este, por otro trayecto', 'Costo': 'Entre Bs 599 y Bs 4780 al mes' } },
-  { id: 'RTOLD', n: 'Router actual', t: 'router', l: 'old', e: 'old', p: [14.2, 1.6, 1.6], d: { 'Modelo': 'Cisco serie 1700', 'Estado': 'Único equipo conectado a internet, sin soporte del fabricante' } },
-  { id: 'SWOLD', n: 'Switch actual del MDF', t: 'core', l: 'old', e: 'old', p: [14.2, 2.4, 1.1], d: { 'Modelo': 'Cisco Catalyst 3000, 24 puertos 10/100' } },
-  { id: 'RT01', n: 'ED3-MDF-RT01', t: 'router', l: 'edge', e: 'new', p: [13.7, 1.6, 1.6], d: { 'Modelo': 'MikroTik CCR2004-16G-2S+', 'Rol': 'Router principal (VRRP prioridad alta)', 'VLAN 900': '10.30.6.210/29', 'Salida': 'Fibra de la ciudadela' } },
-  { id: 'RT02', n: 'ED3-MDF-RT02', t: 'router', l: 'edge', e: 'new', p: [14.8, 1.6, 1.6], d: { 'Modelo': 'MikroTik CCR2004-16G-2S+', 'Rol': 'Router de respaldo (VRRP prioridad baja)', 'VLAN 900': '10.30.6.211/29', 'Salida': 'Proveedor 2' } },
-  { id: 'SW01', n: 'ED3-MDF-SW01', t: 'core', l: 'core', e: 'new', p: [13.7, 2.5, 1.1], d: { 'Modelo': 'MikroTik CRS317-1G-16S+RM', 'Rol': 'Núcleo, par MLAG 1, puertas de enlace VRRP', 'VLAN 99': '10.30.6.166/27', 'VLAN 900': '10.30.6.212/29' } },
-  { id: 'SW02', n: 'ED3-MDF-SW02', t: 'core', l: 'core', e: 'new', p: [14.8, 2.5, 1.1], d: { 'Modelo': 'MikroTik CRS317-1G-16S+RM', 'Rol': 'Núcleo, par MLAG 2', 'VLAN 99': '10.30.6.167/27', 'VLAN 900': '10.30.6.213/29' } },
-  { id: 'SRV', n: 'Servidores del MDF', t: 'server', l: 'core', e: 'new', p: [15.2, 3.4, 0.8], d: { 'Equipos': 'NVR01 (.194), MON01 (.195), AAA01 (.196), WLC01 (.197)', 'VLAN': '60 · 10.30.6.192/28' } },
-  { id: 'IDF1', n: 'ED3-IDF1-SW01', t: 'access', l: 'pb', e: 'new', p: [19.2, 6.4, 1.0], d: { 'Modelo': 'MikroTik CRS354-48P-4S+2Q+RM', 'Ubicación': 'Junto a L SIS 4', 'Gestión': '10.30.6.162', 'Enlaces': '2 × 10 Gbps OM3 al núcleo', 'Sobresuscripción': '2,4:1' } },
-  { id: 'IDF2', n: 'ED3-IDF2-SW01', t: 'access', l: 'pb', e: 'new', p: [7.4, 3.7, 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Junto a CISCO', 'Gestión': '10.30.6.163', 'Enlaces': '2 × 10 Gbps OM3 al núcleo' } },
-  { id: 'IDF3', n: 'ED3-IDF3-SW01', t: 'access', l: 'pb', e: 'new', p: [21.4, 3.7, 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Junto a LLIKA', 'Gestión': '10.30.6.164', 'Enlaces': '2 × 10 Gbps OM3 al núcleo' } },
-  { id: 'IDF4', n: 'ED3-IDF4-SW01', t: 'access', l: 'pa', e: 'new', p: [19.6, 12.6, PA + 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Gabinete nuevo de 9U en la planta alta', 'Gestión': '10.30.6.165', 'Enlaces': '2 × 10 Gbps OM3 al núcleo', 'Sobresuscripción': '0,45:1' } },
-  { id: 'IDF1o', n: 'IDF 1 actual', t: 'access', l: 'old', e: 'old', p: [19.2, 6.4, 1.0], d: { 'Equipo': 'Switch NewLink 10/100', 'Panel': '48 puertos' } },
-  { id: 'IDF2o', n: 'IDF 2 actual', t: 'access', l: 'old', e: 'old', p: [7.4, 3.7, 1.0], d: { 'Equipo': 'Switch NewLink 10/100', 'Panel': '24 puertos' } },
-  { id: 'IDF3o', n: 'IDF 3 actual', t: 'access', l: 'old', e: 'old', p: [21.4, 3.7, 1.0], d: { 'Equipo': 'Switch NewLink 10/100', 'Panel': '24 puertos' } },
+  { id: 'ISP2', n: 'Proveedor 2', t: 'isp', l: 'net', e: 'new', p: [37, 9, 0.6], d: { 'Función': 'Segunda salida a internet', 'Ruta': 'Entra por el lado este, por otro trayecto', 'Costo': 'Entre Bs 599 y Bs 4780 al mes' } },
+  { id: 'RTOLD', n: 'Router actual', t: 'router', l: 'old', e: 'old', p: [12.1, 13.0, 1.6], d: { 'Modelo': 'Cisco serie 1700', 'Estado': 'Único equipo conectado a internet, sin soporte del fabricante' } },
+  { id: 'SWOLD', n: 'Switch actual del MDF', t: 'core', l: 'old', e: 'old', p: [12.1, 13.8, 1.1], d: { 'Modelo': 'Cisco Catalyst 3000, 24 puertos 10/100' } },
+  { id: 'RT01', n: 'ED3-MDF-RT01', t: 'router', l: 'edge', e: 'new', p: [11.6, 13.0, 1.6], d: { 'Modelo': 'MikroTik CCR2004-16G-2S+', 'Rol': 'Router principal (VRRP prioridad alta)', 'VLAN 900': '10.30.6.210/29', 'Salida': 'Fibra de la ciudadela' } },
+  { id: 'RT02', n: 'ED3-MDF-RT02', t: 'router', l: 'edge', e: 'new', p: [12.6, 13.0, 1.6], d: { 'Modelo': 'MikroTik CCR2004-16G-2S+', 'Rol': 'Router de respaldo (VRRP prioridad baja)', 'VLAN 900': '10.30.6.211/29', 'Salida': 'Proveedor 2' } },
+  { id: 'SW01', n: 'ED3-MDF-SW01', t: 'core', l: 'core', e: 'new', p: [11.6, 13.8, 1.1], d: { 'Modelo': 'MikroTik CRS317-1G-16S+RM', 'Rol': 'Núcleo, par MLAG 1, puertas de enlace VRRP', 'VLAN 99': '10.30.6.166/27', 'VLAN 900': '10.30.6.212/29' } },
+  { id: 'SW02', n: 'ED3-MDF-SW02', t: 'core', l: 'core', e: 'new', p: [12.6, 13.8, 1.1], d: { 'Modelo': 'MikroTik CRS317-1G-16S+RM', 'Rol': 'Núcleo, par MLAG 2', 'VLAN 99': '10.30.6.167/27', 'VLAN 900': '10.30.6.213/29' } },
+  { id: 'SRV', n: 'Servidores del MDF', t: 'server', l: 'core', e: 'new', p: [13.9, 14.3, 0.8], d: { 'Equipos': 'NVR01 (.194), MON01 (.195), AAA01 (.196), WLC01 (.197)', 'VLAN': '60 · 10.30.6.192/28' } },
+  { id: 'IDF1', n: 'ED3-IDF1-SW01', t: 'access', l: 'pb', e: 'new', p: [16.2, 12.6, 1.0], d: { 'Modelo': 'MikroTik CRS354-48P-4S+2Q+RM', 'Ubicación': 'Cuarto de servidores, junto a L SIS 4', 'Gestión': '10.30.6.162', 'Enlaces': '2 × 10 Gbps OM3 al núcleo', 'Sobresuscripción': '2,4:1' } },
+  { id: 'IDF2', n: 'ED3-IDF2-SW01', t: 'access', l: 'pb', e: 'new', p: [18.7, 6.0, 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Junto a Lab. CISCO', 'Gestión': '10.30.6.163', 'Enlaces': '2 × 10 Gbps OM3 al núcleo' } },
+  { id: 'IDF3', n: 'ED3-IDF3-SW01', t: 'access', l: 'pb', e: 'new', p: [6.4, 3.8, 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Junto a Lab. LLIKA', 'Gestión': '10.30.6.164', 'Enlaces': '2 × 10 Gbps OM3 al núcleo' } },
+  { id: 'IDF4', n: 'ED3-IDF4-SW01', t: 'access', l: 'pa', e: 'new', p: [17.6, 12.5, PA + 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Gabinete nuevo de 9U en la planta alta, entre SIS 5 y SIS 6', 'Gestión': '10.30.6.165', 'Enlaces': '2 × 10 Gbps OM3 al núcleo', 'Sobresuscripción': '0,45:1' } },
+  { id: 'IDF1o', n: 'IDF 1 actual', t: 'access', l: 'old', e: 'old', p: [16.2, 12.6, 1.0], d: { 'Equipo': 'Switch NewLink 10/100', 'Panel': '48 puertos' } },
+  { id: 'IDF2o', n: 'IDF 2 actual', t: 'access', l: 'old', e: 'old', p: [18.7, 6.0, 1.0], d: { 'Equipo': 'Switch NewLink 10/100', 'Panel': '24 puertos' } },
+  { id: 'IDF3o', n: 'IDF 3 actual', t: 'access', l: 'old', e: 'old', p: [6.4, 3.8, 1.0], d: { 'Equipo': 'Switch NewLink 10/100', 'Panel': '24 puertos' } },
 ];
 const AP = (id, room, x, y, z, idf, dev) => ({ id, n: 'ED3-' + id, t: 'ap', l: z > 2 ? 'pa' : 'pb', e: 'new', p: [x, y, z], up: idf, room, dev,
   d: { 'Modelo': 'MikroTik cAP ax (Wi-Fi 6)', 'Ambiente': room, 'Gabinete': idf, 'Gestión': 'VLAN 70 (reserva DHCP)', ...(dev ? { 'Dispositivos en el pico': dev } : {}) } });
 const zA = PA + 2.8, zB = 2.7;
+const cB = x => +((gIn(x) + gOut(x)) / 2).toFixed(2);
 D.push(
-  AP('PA-SIS6-AP01', 'SIS 6', 11.6, cPA(11.6), zA, 'IDF4', '78'), AP('PA-SIS6-AP02', 'SIS 6', 13.4, cPA(13.4), zA, 'IDF4', '78'), AP('PA-SIS6-AP03', 'SIS 6', 15.2, cPA(15.2), zA, 'IDF4', '78'),
-  AP('PA-SIS5-AP01', 'SIS 5', 17.4, cPA(17.4), zA, 'IDF4', '59'), AP('PA-SIS5-AP02', 'SIS 5', 19.4, cPA(19.4) + 0.9, zA, 'IDF4', '59'), AP('PA-SIS5-AP03', 'SIS 5', 21.4, cPA(21.4), zA, 'IDF4', '59'),
-  AP('PA-SIS4-AP01', 'SIS 4', 24.2, cPA(24.2) + 0.9, zA, 'IDF4'),
-  AP('PA-SDORADO-AP01', 'Salón Dorado', 29.4, cPA(29.4), zA, 'IDF4'), AP('PA-SDORADO-AP02', 'Salón Dorado', 31.6, cPA(31.6), zA, 'IDF4'),
-  AP('PB-LSIS4-AP01', 'L SIS 4', 22.6, 8.6, zB, 'IDF1'), AP('PB-LSIS4-AP02', 'L SIS 4', 25.8, 9.6, zB, 'IDF1'), AP('PB-SIS3-AP01', 'SIS 3', 14, 13.6, zB, 'IDF1'),
-  AP('PB-CISCO-AP01', 'Lab. CISCO', 4.6, 3.2, zB, 'IDF2'), AP('PB-CEISI-AP01', 'CEISI', 2.5, 9.6, zB, 'IDF2'), AP('PB-SIS2-AP01', 'SIS 2', 2.5, 15.6, zB, 'IDF2'),
-  AP('PB-LLIKA-AP01', 'Lab. LLIKA', 24.6, 3.2, zB, 'IDF3'), AP('PB-SECRE-AP01', 'Secretaría y Dirección', 10.6, 3.2, zB, 'IDF3'),
+  AP('PA-SIS5-AP01', 'SIS 5', 12.0, cPA(12.0), zA, 'IDF4', '59'), AP('PA-SIS5-AP02', 'SIS 5', 14.2, cPA(14.2) + 0.8, zA, 'IDF4', '59'), AP('PA-SIS5-AP03', 'SIS 5', 16.4, cPA(16.4), zA, 'IDF4', '59'),
+  AP('PA-SIS6-AP01', 'SIS 6', 19.6, cPA(19.6), zA, 'IDF4', '78'), AP('PA-SIS6-AP02', 'SIS 6', 21.9, cPA(21.9) + 0.8, zA, 'IDF4', '78'), AP('PA-SIS6-AP03', 'SIS 6', 24.2, cPA(24.2), zA, 'IDF4', '78'),
+  AP('PA-SIS4-AP01', 'Aula de la planta alta', 30.6, 16.2, zA, 'IDF4'),
+  AP('PA-SDORADO-AP01', 'Salón Dorado', 26.3, 17.0, zA, 'IDF4'), AP('PA-SDORADO-AP02', 'Salón Dorado', 28.2, 17.2, zA, 'IDF4'),
+  AP('PB-LSIS4-AP01', 'L SIS 4', 19.6, cB(19.6), zB, 'IDF1'), AP('PB-LSIS4-AP02', 'L SIS 4', 23.4, cB(23.4), zB, 'IDF1'), AP('PB-SIS3-AP01', 'Aula (bloque noreste)', 30.6, 16.0, zB, 'IDF1'),
+  AP('PB-CISCO-AP01', 'Lab. CISCO', 24.0, 7.4, zB, 'IDF2'), AP('PB-CEISI-AP01', 'CEISI', 2.8, 11.7, zB, 'IDF2'), AP('PB-SIS2-AP01', 'Aula (ala oeste)', 2.8, 16.6, zB, 'IDF2'),
+  AP('PB-LLIKA-AP01', 'Lab. LLIKA', 4.0, 2.6, zB, 'IDF3'), AP('PB-SECRE-AP01', 'Secretaría', 10.2, 2.6, zB, 'IDF3'),
   { id: 'CAM01', n: 'ED3-PB-PATIO-CAM01', t: 'cam', l: 'pb', e: 'both', p: [16.4, 8.2, 2.6], up: 'IDF1', d: { 'Equipo': 'Cámara IP fija 1080p', 'VLAN': '50 · 10.30.6.101', 'Lugar': 'Patio central' } },
-  { id: 'CAM02', n: 'ED3-PB-PASILLO-CAM02', t: 'cam', l: 'pb', e: 'both', p: [5.4, 12.2, 2.6], up: 'IDF2', d: { 'Equipo': 'Cámara IP fija 1080p', 'VLAN': '50 · 10.30.6.102', 'Lugar': 'Pasillo' } },
-  { id: 'CAM03', n: 'ED3-PB-PASILLO-CAM03', t: 'cam', l: 'pb', e: 'both', p: [12.2, 5.0, 2.6], up: 'IDF3', d: { 'Equipo': 'Cámara IP fija 1080p', 'VLAN': '50 · 10.30.6.103', 'Lugar': 'Pasillo' } },
-  { id: 'APo1', n: 'AP actual de la planta alta', t: 'ap', l: 'old', e: 'old', p: [27.2, 16.4, zA], d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Lugar': 'Pasillo junto al Salón Dorado', 'Carga': 'Hasta 204 estudiantes (unos 408 dispositivos) el miércoles de 14:00 a 16:00' } },
-  { id: 'APo2', n: 'AP actual 1 de la planta baja', t: 'ap', l: 'old', e: 'old', p: [10.6, 3.2, zB], up: 'IDF3o', d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Ubicación': 'Referencial' } },
-  { id: 'APo3', n: 'AP actual 2 de la planta baja', t: 'ap', l: 'old', e: 'old', p: [22.6, 8.6, zB], up: 'IDF1o', d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Ubicación': 'Referencial' } }
+  { id: 'CAM02', n: 'ED3-PB-PASILLO-CAM02', t: 'cam', l: 'pb', e: 'both', p: [7.6, 12.6, 2.6], up: 'IDF2', d: { 'Equipo': 'Cámara IP fija 1080p', 'VLAN': '50 · 10.30.6.102', 'Lugar': 'Pasillo' } },
+  { id: 'CAM03', n: 'ED3-PB-PASILLO-CAM03', t: 'cam', l: 'pb', e: 'both', p: [14.2, 3.6, 2.6], up: 'IDF3', d: { 'Equipo': 'Cámara IP fija 1080p', 'VLAN': '50 · 10.30.6.103', 'Lugar': 'Pasillo' } },
+  { id: 'APo1', n: 'AP actual de la planta alta', t: 'ap', l: 'old', e: 'old', p: [26.4, 16.7, zA], d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Lugar': 'Junto al Salón Dorado', 'Carga': 'Hasta 204 estudiantes (unos 408 dispositivos) el miércoles de 14:00 a 16:00' } },
+  { id: 'APo2', n: 'AP actual 1 de la planta baja', t: 'ap', l: 'old', e: 'old', p: [10.2, 2.6, zB], up: 'IDF3o', d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Ubicación': 'Referencial' } },
+  { id: 'APo3', n: 'AP actual 2 de la planta baja', t: 'ap', l: 'old', e: 'old', p: [23.5, 7.5, zB], up: 'IDF1o', d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Ubicación': 'Referencial' } }
 );
 D.find(d => d.id === 'APo1').up = 'IDF1o';
 for (const d of D) d.p0 = d.p.slice();
@@ -74,21 +78,21 @@ const at = id => D.find(d => d.id === id).p;
 const LINKS = [];   // {a,b,k,pts(), e}
 const L = (a, b, k, e, via) => LINKS.push({ a, b, k, e, via: via || [] });
 // k: wan, fibra, cobre, mlag
-L('ISP1', 'NET', 'wan', 'both', [[-9, -6, 6]]);
-L('ISP2', 'NET', 'wan', 'new', [[30, -14, 6]]);
-L('ISP1', 'RT01', 'wan', 'new', [[-1, 3.5, 0.3], [0.5, 3.5, C0], [13.7, 3.5, C0]]);
-L('ISP1', 'RTOLD', 'wan', 'old', [[-1, 3.5, 0.3], [0.5, 3.5, C0], [14.2, 3.5, C0]]);
-L('ISP2', 'RT02', 'wan', 'new', [[27.2, -1.4, 0.3], [27.2, 0.9, C0], [14.8, 0.9, C0]]);
+L('ISP1', 'NET', 'wan', 'both', [[-12, -6, 6]]);
+L('ISP2', 'NET', 'wan', 'new', [[34, -10, 6]]);
+L('ISP1', 'RT01', 'wan', 'new', [[-1, 14.6, 0.3], [0.5, 14.6, C0], [9.9, 13.0, C0]]);
+L('ISP1', 'RTOLD', 'wan', 'old', [[-1, 14.6, 0.3], [0.5, 14.6, C0], [9.9, 13.0, C0]]);
+L('ISP2', 'RT02', 'wan', 'new', [[31.2, 10.6, 0.3], [30.4, 10.6, C0], [17.0, 12.2, C0], [12.6, 12.2, C0]]);
 L('RT01', 'SW01', 'cobre', 'new'); L('RT01', 'SW02', 'cobre', 'new'); L('RT02', 'SW01', 'cobre', 'new'); L('RT02', 'SW02', 'cobre', 'new');
 L('SW01', 'SW02', 'mlag', 'new'); L('SW01', 'SRV', 'cobre', 'new'); L('SW02', 'SRV', 'cobre', 'new');
 L('RTOLD', 'SWOLD', 'cobre', 'old');
 const trunk = (sw, idf, off, e, k) => {
   const o = off;
   const r = {
-    IDF2: [[13.5, 3.1 + o, C0], [7.4, 3.1 + o, C0]],
-    IDF3: [[15, 3.1 + o, C0], [21.4, 3.1 + o, C0]],
-    IDF1: [[15.4 + o, 4.2, C0], [17.2 + o, 6.4, C0], [19.2, 6.4, C0]],
-    IDF4: [[15.4 + o, 4.2, C0], [18.6 + o, 10.6, C0], [18.6 + o, 11.8, C0], [18.6 + o, 11.8, C1], [19.6, 12.6, C1]]
+    IDF1: [[13.6, 12.9 + o, C0], [16.2, 12.9 + o, C0]],
+    IDF2: [[14.4, 12.1 + o, C0], [17.4 + o, 11.4, C0], [18.7 + o, 6.0, C0]],
+    IDF3: [[10.0, 12.3 + o, C0], [5.6 + o, 12.3, C0], [5.6 + o, 4.3, C0], [6.4, 4.3, C0]],
+    IDF4: [[14.2, 12.4 + o, C0], [17.0 + o, 12.4, C0], [17.0 + o, 12.4, C1], [17.6, 12.5, C1]]
   }[idf.replace('o', '')];
   L(sw, idf, k, e, r);
 };
@@ -196,7 +200,7 @@ function makeDev(d) {
   g.position.copy(T(d.p)); devG.add(g); meshes.set(d.id, g);
 }
 // Vínculo de datos: posición guardada por el usuario
-const KEY = 'ed3-posiciones-v1';
+const KEY = 'ed3-posiciones-v2';
 try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const d of D) if (s[d.id]) d.p = s[d.id]; } catch (e) {}
 
 // ---------- Etiquetas HTML ----------
@@ -306,25 +310,23 @@ function posAt(seg, d) {
 // ---------- Ambientes: pisos, tabiques y mobiliario ----------
 // Cada ambiente es un cuadrilátero (esquinas en sentido antihorario, en metros del modelo).
 // Bordes: x = muro exterior del modelo (no se dibuja), w = tabique, d = tabique con puerta. b = borde donde va la pizarra.
-const gIn = x => 10.5 + 0.17 * (x - 10) + 0.15, gOut = x => 15.5 + 0.165 * (x - 10) - 0.25;
-const uIn = x => x < 25.7 ? 10.5 + 0.127 * (x - 10) + 0.15 : 13.25, uOut = gOut;
-const band = (a, b, fi, fo) => [[a, fi(a)], [b, fi(b)], [b, fo(b)], [a, fo(a)]];
 const AMB = [
-  { n: 'Lab. CISCO', k: 'lab', z: 0, q: [[2.2, 0.55], [7.0, 0.55], [7.0, 4.5], [0.45, 4.5]], e: 'xwdx', b: 1 },
-  { n: 'Secretaría y Dirección', k: 'ofi', z: 0, q: [[7.1, 0.55], [12.8, 0.55], [12.8, 4.5], [7.1, 4.5]], e: 'xwdw', b: 1 },
-  { n: 'MDF · Servidores', k: 'mdf', z: 0, q: [[12.9, 0.55], [15.9, 0.55], [15.9, 4.5], [12.9, 4.5]], e: 'xwdw', b: 2 },
-  { n: 'Sala de docentes', k: 'ofi', z: 0, q: [[16.0, 0.55], [20.4, 0.55], [20.4, 4.5], [16.0, 4.5]], e: 'xwdw', b: 1 },
-  { n: 'Lab. LLIKA', k: 'lab', z: 0, q: [[20.5, 0.55], [27.9, 0.55], [28.7, 4.5], [20.5, 4.5]], e: 'xxdw', b: 3 },
-  { n: 'L SIS 4', k: 'lab', z: 0, q: [[17.6, 4.65], [28.75, 4.65], [30.4, 10.0], [19.4, 10.0]], e: 'wxwd', b: 2 },
-  { n: 'SIS 3', k: 'aula', z: 0, q: band(10.5, 17.0, gIn, gOut), e: 'dwxw', b: 3 },
-  { n: 'Escalera', k: 'esc', z: 0, q: band(17.1, 19.2, gIn, gOut), e: 'owxw' },
-  { n: 'SIS 2', k: 'aula', z: 0, q: [[0.45, 11.6], [5.1, 11.6], [5.1, 19.1], [0.45, 19.1]], e: 'wdxx', b: 0 },
-  { n: 'CEISI', k: 'ofi', z: 0, q: [[0.45, 4.65], [5.1, 4.65], [5.1, 11.4], [0.45, 11.4]], e: 'wdwx', b: 2 },
-  { n: 'SIS 6', k: 'aula', z: PA, q: band(10.4, 16.2, uIn, uOut), e: 'dwxx', b: 3 },
-  { n: 'SIS 5', k: 'aula', z: PA, q: band(16.4, 22.6, uIn, uOut), e: 'dwxw', b: 1 },
-  { n: 'SIS 4', k: 'aula', z: PA, q: band(22.8, 25.6, uIn, uOut), e: 'dwxw', b: 1 },
-  { n: 'Pasillo', k: 'pas', z: PA, q: [[25.7, 15.85], [28.8, 15.85], [28.8, uOut(28.8)], [25.7, uOut(25.7)]], e: 'oooo' },
-  { n: 'Salón Dorado', k: 'salon', z: PA, q: [[28.9, 13.25], [32.4, 13.25], [32.9, uOut(32.9)], [28.9, uOut(28.9)]], e: 'dxxw', b: 2 }
+  { n: 'Lab. LLIKA', k: 'lab', z: 0, q: [[2.2, 0.55], [7.0, 0.55], [7.0, 4.5], [0.45, 4.5]], e: 'xwdx', b: 1 },
+  { n: 'Secretaría', k: 'ofi', z: 0, q: [[7.1, 0.55], [13.2, 0.55], [13.2, 4.5], [7.1, 4.5]], e: 'xwdw', b: 1 },
+  { n: 'Pasillo', k: 'pas', z: 0, q: [[13.3, 0.55], [15.2, 0.55], [15.2, 4.5], [13.3, 4.5]], e: 'xwow' },
+  { n: 'Sala de docentes', k: 'ofi', z: 0, q: [[15.3, 0.55], [27.95, 0.55], [28.8, 4.5], [15.6, 4.5]], e: 'xxdw', b: 1 },
+  { n: 'Lab. CISCO', k: 'lab', z: 0, q: [[16.1, 4.75], [28.85, 4.75], [30.35, 10.05], [17.8, 10.05]], e: 'wxwd', b: 2 },
+  { n: 'MDF · Servidores y almacén', k: 'mdf', z: 0, q: band(10.3, 17.0, gIn, gOut), e: 'dwxw', b: 2 },
+  { n: 'L SIS 4', k: 'lab', z: 0, q: band(17.1, 25.6, gIn, gOut), e: 'dwxw', b: 1 },
+  { n: 'Aula', k: 'aula', z: 0, q: [[28.8, 13.3], [31.2, 13.3], [32.85, 18.8], [28.8, 18.3]], e: 'dxxw', b: 3 },
+  { n: 'Aula', k: 'aula', z: 0, q: [[0.45, 4.75], [5.1, 4.75], [5.1, 9.4], [0.45, 9.4]], e: 'wdwx', b: 0 },
+  { n: 'CEISI', k: 'ofi', z: 0, q: [[0.45, 9.55], [5.1, 9.55], [5.1, 13.9], [0.45, 13.9]], e: 'wdwx', b: 2 },
+  { n: 'Aula', k: 'aula', z: 0, q: [[0.45, 14.05], [5.2, 14.05], [5.2, 19.1], [0.45, 19.1]], e: 'wwxx', b: 0 },
+  { n: 'Pasillo', k: 'pas', z: 0, q: [[5.3, 11.3], [9.9, 10.75], [9.9, 14.0], [5.3, 14.0]], e: 'oooo' },
+  { n: 'SIS 5', k: 'aula', z: PA, q: band(10.4, 18.0, uIn, uOut), e: 'dwxx', b: 3 },
+  { n: 'SIS 6', k: 'aula', z: PA, q: band(18.1, 25.6, uIn, uOut), e: 'dwxw', b: 3 },
+  { n: 'Salón Dorado', k: 'salon', z: PA, q: [[25.7, 15.85], [28.8, 15.85], [28.8, uOut(28.8)], [25.7, uOut(25.7)]], e: 'dwxw', b: 1 },
+  { n: 'Aula', k: 'aula', z: PA, q: [[28.9, 13.3], [31.2, 13.3], [33.0, 18.95], [28.9, 18.33]], e: 'xxxw', b: 3 }
 ];
 const FLOOR = { lab: 0x9fb0bb, aula: 0xbfb39b, ofi: 0xb9976a, mdf: 0x9aa4ae, esc: 0xb5ad9f, pas: 0xc2bcae, salon: 0xa0703f };
 const furn = new THREE.Group(); scene.add(furn);
@@ -391,12 +393,12 @@ function buildRooms() {
     } else if (R.k === 'mdf') {
       for (const s of [0.2, 0.48, 0.76]) { const c = off(pt(s, 0), 0.6); box('rack', c[0], c[1], z + 1.0, 0.62, 2.0, 0.8, a); }
     } else if (R.k === 'salon') {
-      const st0 = off(pt(0.5, 0), 0.9); box('stage', st0[0], st0[1], z + 0.2, W - 0.4, 0.4, 1.6, a);
-      const lp = off(pt(0.3, 0), 1.2); box('tdesk', lp[0], lp[1], z + 0.4 + 0.55, 0.5, 1.1, 0.4, a);
-      const nU = Math.floor((W - 1.0) / 0.55), nV = Math.floor((Dp - 2.6) / 0.85);
+      const sd = Math.min(1.6, Dp * 0.3); const st0 = off(pt(0.5, 0), sd / 2 + 0.1); box('stage', st0[0], st0[1], z + 0.2, W - 0.4, 0.4, sd, a);
+      const lp = off(pt(0.3, 0), sd * 0.6); box('tdesk', lp[0], lp[1], z + 0.4 + 0.55, 0.5, 1.1, 0.4, a);
+      const nU = Math.floor((W - 1.0) / 0.55), nV = Math.max(1, Math.floor((Dp - sd - 0.9) / 0.85));
       for (let j = 0; j < nV; j++) for (let i = 0; i < nU; i++) {
         if (i === Math.floor(nU / 2)) continue;  // pasillo central
-        const c = pt((0.5 + 0.55 * (i + 0.5)) / W, (2.4 + 0.85 * j) / Dp);
+        const c = pt((0.5 + 0.55 * (i + 0.5)) / W, (sd + 0.55 + 0.85 * j) / Dp);
         box('seat', c[0], c[1], z + 0.45, 0.45, 0.06, 0.45, a); const bk = off(c, 0.22); box('seat', bk[0], bk[1], z + 0.72, 0.45, 0.5, 0.05, a);
       }
     }
@@ -430,28 +432,28 @@ const chips = a => a.map(([t, c]) => `<span class="chip" style="--c:${c}"><i></i
 const FLOW_NEW = ['PA-SIS6-AP01', 'IDF4', 'SW01', 'RT01', 'ISP1', 'NET'];
 const STEPS = [
   { t: 'El edificio ED3', cam: [[-26, 30, 37], [1, 0, 1]], era: 'new', view: 'open', wifi: false, show: 'all',
-    h: `<p>El ED3 rodea un patio central. La planta baja ocupa todo el anillo y la planta alta está en el bloque norte, con SIS 6, SIS 5, SIS 4 y el Salón Dorado.</p>
+    h: `<p>El ED3 rodea un patio central. La planta baja ocupa todo el anillo y la planta alta está en el bloque del fondo, con SIS 5, SIS 6, el Salón Dorado y un aula más.</p>
     ${big([['1216', 'estudiantes con clases en el edificio'], ['282', 'estudiantes a la vez en el pico (miércoles, 14:00 a 16:00)'], ['204', 'de ellos en la planta alta'], ['17', 'puntos de acceso en el rediseño', CSS.pa]])}
     <p>Gira el modelo con el mouse o el dedo. Con los botones de arriba puedes quitar los techos, cortar el edificio en la planta baja, ocultar el cableado o ver la cobertura Wi-Fi.</p>
     ${chips([['Internet y proveedores', CSS.net], ['Borde', CSS.edge], ['Núcleo', CSS.core], ['Acceso planta alta', CSS.pa], ['Acceso planta baja', CSS.pb]])}
-    <p class="small">La ubicación de los ambientes y equipos sobre el modelo es referencial. Se puede corregir con «Ajustar ubicaciones».</p>` },
+    <p class="small">Los ambientes siguen la distribución real del edificio. Los AP, cámaras y gabinetes se pueden mover con «Ajustar ubicaciones».</p>` },
   { t: 'La red actual', cam: [[-20, 34, 40], [2, 1, -2]], era: 'old', view: 'open', wifi: true, flow: [['APo1', 'IDF1o', 'SWOLD', 'RTOLD', 'ISP1', 'NET'], 0xd32f2f],
     h: `<p>Todo el tráfico externo depende de tres elementos en serie. Si falla cualquiera, nadie en el ED3 sale a internet.</p>
     <ul><li><b>Fibra con una sola ruta</b> desde la ciudadela, que ya sufrió cortes.</li><li><b>Un router Cisco serie 1700</b>, sin soporte del fabricante.</li><li><b>El centro de datos de la ciudadela</b>, por donde pasa todo.</li></ul>
     ${big([['3', 'AP Wi-Fi 5 en todo el edificio', CSS.old], ['1', 'AP para la planta alta', CSS.old], ['408', 'dispositivos en ese AP en el pico', CSS.old], ['100 Mbps', 'entre el MDF y los IDF']])}
     <p>Además la red es plana: estudiantes, docentes, cámaras y laboratorios comparten un solo dominio de difusión.</p>` },
-  { t: 'Borde redundante', cam: [[-8, 22, 36], [-3, 1, 9]], era: 'new', view: 'pb', wifi: false, focus: ['net', 'edge', 'core'], flow: [FLOW_NEW, 0x00a862],
+  { t: 'Borde redundante', cam: [[-8, 28, 34], [-3, 1, -1]], era: 'new', view: 'pb', wifi: false, focus: ['net', 'edge', 'core'], flow: [FLOW_NEW, 0x00a862],
     h: `<p>Dos routers MikroTik CCR2004-16G-2S+ en el MDF. RT01 usa la fibra de la ciudadela y RT02 una segunda salida que entra por otro trayecto físico.</p>
     ${big([['VRRP', 'dirección virtual 10.30.6.209 para el núcleo', CSS.edge], ['3,6 s', 'para pasar a RT02 si cae RT01 o su salida', CSS.edge], ['99 %', 'supuesto para cada salida'], ['99,99 %', 'con las dos en paralelo']])}
     <p>Cada router hace NAT hacia su proveedor. El objetivo de disponibilidad del proyecto es 99,5 %.</p>` },
-  { t: 'Núcleo colapsado', cam: [[-12, 9, 20], [-2.5, 1.2, 8.8]], era: 'new', view: 'pb', focus: ['edge', 'core'],
+  { t: 'Núcleo colapsado', cam: [[-11, 9, 7], [-4.4, 1.2, -2.6]], era: 'new', view: 'pb', focus: ['edge', 'core'],
     h: `<p>Dos switches MikroTik CRS317-1G-16S+RM hacen de núcleo y distribución a la vez. Trabajan como un par MLAG y comparten las puertas de enlace de las 12 VLAN con VRRP.</p>
     ${big([['2 × 10G', 'por cada IDF, uno a cada switch', CSS.core], ['12', 'puertas de enlace virtuales', CSS.core]])}
     <p>Los servidores del MDF (NVR, monitoreo, RADIUS y controlador Wi-Fi) están en la VLAN 60. Haz clic en cada equipo para ver sus direcciones.</p>` },
   { t: 'Acceso: cuatro gabinetes', cam: [[-26, 30, 30], [1, 1, -1]], era: 'new', view: 'open', focus: ['core', 'pa', 'pb'],
-    h: `<p>Cada gabinete de acceso tiene dos enlaces de fibra OM3 de 10 Gbps, uno a cada switch del núcleo. Si se corta uno, el otro sigue.</p>
+    h: `<p>El MDF y el IDF 1 están en el cuarto de servidores, junto a L SIS 4. Cada gabinete de acceso tiene dos enlaces de fibra OM3 de 10 Gbps, uno a cada switch del núcleo. Si se corta uno, el otro sigue.</p>
     <table><tr><th>Gabinete</th><th>Switch</th><th>Atiende</th></tr>
-    <tr><td>IDF 1</td><td>CRS354-48P</td><td>L SIS 4, SIS 3, patio</td></tr><tr><td>IDF 2</td><td>CRS328-24P</td><td>CISCO, CEISI, SIS 2</td></tr>
+    <tr><td>IDF 1</td><td>CRS354-48P</td><td>L SIS 4, aula del fondo, patio</td></tr><tr><td>IDF 2</td><td>CRS328-24P</td><td>CISCO, CEISI, aula del ala oeste</td></tr>
     <tr><td>IDF 3</td><td>CRS328-24P</td><td>LLIKA, secretaría, docentes</td></tr><tr><td>IDF 4 (nuevo)</td><td>CRS328-24P</td><td>Toda la planta alta</td></tr></table>
     ${big([['2,4:1', 'sobresuscripción del IDF 1', CSS.pb], ['0,45:1', 'sobresuscripción del IDF 4', CSS.pa]])}
     <p>El IDF 4 es un gabinete mural de 9U nuevo en la planta alta, con su propia UPS de 1500 VA.</p>` },
