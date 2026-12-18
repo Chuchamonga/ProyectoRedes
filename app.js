@@ -38,7 +38,7 @@ const D = [
   { id: 'IDF1', n: 'ED3-IDF1-SW01', t: 'access', l: 'pb', e: 'new', p: [16.2, 12.6, 1.0], d: { 'Modelo': 'MikroTik CRS354-48P-4S+2Q+RM', 'Ubicación': 'Cuarto de servidores, junto a L SIS 4', 'Gestión': '10.30.6.162', 'Enlaces': '2 × 10 Gbps OM3 al núcleo', 'Sobresuscripción': '2,4:1' } },
   { id: 'IDF2', n: 'ED3-IDF2-SW01', t: 'access', l: 'pb', e: 'new', p: [18.7, 6.0, 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Junto a Lab. CISCO', 'Gestión': '10.30.6.163', 'Enlaces': '2 × 10 Gbps OM3 al núcleo' } },
   { id: 'IDF3', n: 'ED3-IDF3-SW01', t: 'access', l: 'pb', e: 'new', p: [6.4, 3.8, 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Junto a Lab. LLIKA', 'Gestión': '10.30.6.164', 'Enlaces': '2 × 10 Gbps OM3 al núcleo' } },
-  { id: 'IDF4', n: 'ED3-IDF4-SW01', t: 'access', l: 'pa', e: 'new', p: [17.6, 12.5, PA + 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Gabinete nuevo de 9U en la planta alta, entre SIS 5 y SIS 6', 'Gestión': '10.30.6.165', 'Enlaces': '2 × 10 Gbps OM3 al núcleo', 'Sobresuscripción': '0,45:1' } },
+  { id: 'IDF4', n: 'ED3-IDF4-SW01', t: 'access', l: 'pa', e: 'new', p: [16.15, 12.3, PA + 1.0], d: { 'Modelo': 'MikroTik CRS328-24P-4S+RM', 'Ubicación': 'Gabinete nuevo de 9U en la planta alta, entre SIS 4 y SIS 5', 'Gestión': '10.30.6.165', 'Enlaces': '2 × 10 Gbps OM3 al núcleo', 'Sobresuscripción': '0,45:1' } },
   { id: 'IDF1o', n: 'IDF 1 actual', t: 'access', l: 'old', e: 'old', p: [16.2, 12.6, 1.0], d: { 'Equipo': 'Switch NewLink 10/100', 'Panel': '48 puertos' } },
   { id: 'IDF2o', n: 'IDF 2 actual', t: 'access', l: 'old', e: 'old', p: [18.7, 6.0, 1.0], d: { 'Equipo': 'Switch NewLink 10/100', 'Panel': '24 puertos' } },
   { id: 'IDF3o', n: 'IDF 3 actual', t: 'access', l: 'old', e: 'old', p: [6.4, 3.8, 1.0], d: { 'Equipo': 'Switch NewLink 10/100', 'Panel': '24 puertos' } },
@@ -48,17 +48,17 @@ const AP = (id, room, x, y, z, idf, dev) => ({ id, n: 'ED3-' + id, t: 'ap', l: z
 const zA = PA + 2.8, zB = 2.7;
 const cB = x => +((gIn(x) + gOut(x)) / 2).toFixed(2);
 D.push(
-  AP('PA-SIS5-AP01', 'SIS 5', 12.0, cPA(12.0), zA, 'IDF4', '59'), AP('PA-SIS5-AP02', 'SIS 5', 14.2, cPA(14.2) + 0.8, zA, 'IDF4', '59'), AP('PA-SIS5-AP03', 'SIS 5', 16.4, cPA(16.4), zA, 'IDF4', '59'),
-  AP('PA-SIS6-AP01', 'SIS 6', 19.6, cPA(19.6), zA, 'IDF4', '78'), AP('PA-SIS6-AP02', 'SIS 6', 21.9, cPA(21.9) + 0.8, zA, 'IDF4', '78'), AP('PA-SIS6-AP03', 'SIS 6', 24.2, cPA(24.2), zA, 'IDF4', '78'),
-  AP('PA-SIS4-AP01', 'Aula de la planta alta', 30.6, 16.2, zA, 'IDF4'),
-  AP('PA-SDORADO-AP01', 'Salón Dorado', 26.3, 17.0, zA, 'IDF4'), AP('PA-SDORADO-AP02', 'Salón Dorado', 28.2, 17.2, zA, 'IDF4'),
+  AP('PA-SIS4-AP01', 'SIS 4', 13.2, cPA(13.2), zA, 'IDF4'),
+  AP('PA-SIS5-AP01', 'SIS 5', 17.2, cPA(17.2), zA, 'IDF4', '59'), AP('PA-SIS5-AP02', 'SIS 5', 19.1, cPA(19.1) + 0.8, zA, 'IDF4', '59'), AP('PA-SIS5-AP03', 'SIS 5', 21.0, cPA(21.0), zA, 'IDF4', '59'),
+  AP('PA-SIS6-AP01', 'SIS 6', 29.8, 14.6, zA, 'IDF4', '78'), AP('PA-SIS6-AP02', 'SIS 6', 31.0, 16.4, zA, 'IDF4', '78'), AP('PA-SIS6-AP03', 'SIS 6', 30.0, 17.8, zA, 'IDF4', '78'),
+  AP('PA-SDORADO-AP01', 'Salón Dorado', 23.8, cPA(23.8), zA, 'IDF4'), AP('PA-SDORADO-AP02', 'Salón Dorado', 27.2, 17.0, zA, 'IDF4'),
   AP('PB-LSIS4-AP01', 'L SIS 4', 19.6, cB(19.6), zB, 'IDF1'), AP('PB-LSIS4-AP02', 'L SIS 4', 23.4, cB(23.4), zB, 'IDF1'), AP('PB-SIS3-AP01', 'Aula (bloque noreste)', 30.6, 16.0, zB, 'IDF1'),
-  AP('PB-CISCO-AP01', 'Lab. CISCO', 24.0, 7.4, zB, 'IDF2'), AP('PB-CEISI-AP01', 'CEISI', 2.8, 11.7, zB, 'IDF2'), AP('PB-SIS2-AP01', 'Aula (ala oeste)', 2.8, 16.6, zB, 'IDF2'),
+  AP('PB-CISCO-AP01', 'Lab. CISCO', 24.0, 7.4, zB, 'IDF2'), AP('PB-CEISI-AP01', 'CEISI', 2.8, 11.7, zB, 'IDF2'), AP('PB-SIS2-AP01', 'Portería', 2.8, 16.6, zB, 'IDF2'),
   AP('PB-LLIKA-AP01', 'Lab. LLIKA', 4.0, 2.6, zB, 'IDF3'), AP('PB-SECRE-AP01', 'Secretaría', 10.2, 2.6, zB, 'IDF3'),
   { id: 'CAM01', n: 'ED3-PB-PATIO-CAM01', t: 'cam', l: 'pb', e: 'both', p: [16.4, 8.2, 2.6], up: 'IDF1', d: { 'Equipo': 'Cámara IP fija 1080p', 'VLAN': '50 · 10.30.6.101', 'Lugar': 'Patio central' } },
   { id: 'CAM02', n: 'ED3-PB-PASILLO-CAM02', t: 'cam', l: 'pb', e: 'both', p: [7.6, 12.6, 2.6], up: 'IDF2', d: { 'Equipo': 'Cámara IP fija 1080p', 'VLAN': '50 · 10.30.6.102', 'Lugar': 'Pasillo' } },
   { id: 'CAM03', n: 'ED3-PB-PASILLO-CAM03', t: 'cam', l: 'pb', e: 'both', p: [14.2, 3.6, 2.6], up: 'IDF3', d: { 'Equipo': 'Cámara IP fija 1080p', 'VLAN': '50 · 10.30.6.103', 'Lugar': 'Pasillo' } },
-  { id: 'APo1', n: 'AP actual de la planta alta', t: 'ap', l: 'old', e: 'old', p: [26.4, 16.7, zA], d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Lugar': 'Junto al Salón Dorado', 'Carga': 'Hasta 204 estudiantes (unos 408 dispositivos) el miércoles de 14:00 a 16:00' } },
+  { id: 'APo1', n: 'AP actual de la planta alta', t: 'ap', l: 'old', e: 'old', p: [24.0, cPA(24.0), zA], d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Lugar': 'Salón Dorado', 'Carga': 'Hasta 204 estudiantes (unos 408 dispositivos) el miércoles de 14:00 a 16:00' } },
   { id: 'APo2', n: 'AP actual 1 de la planta baja', t: 'ap', l: 'old', e: 'old', p: [10.2, 2.6, zB], up: 'IDF3o', d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Ubicación': 'Referencial' } },
   { id: 'APo3', n: 'AP actual 2 de la planta baja', t: 'ap', l: 'old', e: 'old', p: [23.5, 7.5, zB], up: 'IDF1o', d: { 'Equipo': 'AP Wi-Fi 5 (802.11ac)', 'Ubicación': 'Referencial' } }
 );
@@ -92,7 +92,7 @@ const trunk = (sw, idf, off, e, k) => {
     IDF1: [[13.6, 12.9 + o, C0], [16.2, 12.9 + o, C0]],
     IDF2: [[14.4, 12.1 + o, C0], [17.4 + o, 11.4, C0], [18.7 + o, 6.0, C0]],
     IDF3: [[10.0, 12.3 + o, C0], [5.6 + o, 12.3, C0], [5.6 + o, 4.3, C0], [6.4, 4.3, C0]],
-    IDF4: [[14.2, 12.4 + o, C0], [17.0 + o, 12.4, C0], [17.0 + o, 12.4, C1], [17.6, 12.5, C1]]
+    IDF4: [[14.2, 12.4 + o, C0], [16.15 + o, 12.4, C0], [16.15 + o, 12.4, C1], [16.15, 12.3, C1]]
   }[idf.replace('o', '')];
   L(sw, idf, k, e, r);
 };
@@ -321,11 +321,12 @@ const AMB = [
   { n: 'Aula', k: 'aula', z: 0, q: [[28.8, 13.3], [31.2, 13.3], [32.85, 18.8], [28.8, 18.3]], e: 'dxxw', b: 3 },
   { n: 'Aula', k: 'aula', z: 0, q: [[0.45, 4.75], [5.1, 4.75], [5.1, 9.4], [0.45, 9.4]], e: 'wdwx', b: 0 },
   { n: 'CEISI', k: 'ofi', z: 0, q: [[0.45, 9.55], [5.1, 9.55], [5.1, 13.9], [0.45, 13.9]], e: 'wdwx', b: 2 },
-  { n: 'Aula', k: 'aula', z: 0, q: [[0.45, 14.05], [5.2, 14.05], [5.2, 19.1], [0.45, 19.1]], e: 'wwxx', b: 0 },
+  { n: 'Portería', k: 'ofi', z: 0, q: [[0.45, 14.05], [5.2, 14.05], [5.2, 19.1], [0.45, 19.1]], e: 'wdxx', b: 0 },
   { n: 'Pasillo', k: 'pas', z: 0, q: [[5.3, 11.3], [9.9, 10.75], [9.9, 14.0], [5.3, 14.0]], e: 'oooo' },
-  { n: 'SIS 5', k: 'aula', z: PA, q: band(10.4, 18.0, uIn, uOut), e: 'dwxx', b: 3 },
-  { n: 'SIS 6', k: 'aula', z: PA, q: band(18.1, 25.6, uIn, uOut), e: 'dwxw', b: 3 },
-  { n: 'Salón Dorado', k: 'salon', z: PA, q: [[25.7, 15.85], [28.8, 15.85], [28.8, uOut(28.8)], [25.7, uOut(25.7)]], e: 'dwxw', b: 1 },
+  { n: 'SIS 4', k: 'aula', z: PA, q: band(10.4, 16.1, uIn, uOut), e: 'dwxx', b: 3 },
+  { n: 'SIS 5', k: 'aula', z: PA, q: band(16.2, 22.0, uIn, uOut), e: 'dwxw', b: 3 },
+  { n: 'Salón Dorado', k: 'salon', z: PA, q: band(22.1, 25.65, uIn, uOut), e: 'dwxo', b: 3 },
+  { n: '', k: 'salon', z: PA, q: [[25.65, 15.85], [28.8, 15.85], [28.8, uOut(28.8)], [25.65, uOut(25.65)]], e: 'wwxo' },
   { n: 'Aula', k: 'aula', z: PA, q: [[28.9, 13.3], [31.2, 13.3], [33.0, 18.95], [28.9, 18.33]], e: 'xxxw', b: 3 }
 ];
 const FLOOR = { lab: 0x9fb0bb, aula: 0xbfb39b, ofi: 0xb9976a, mdf: 0x9aa4ae, esc: 0xb5ad9f, pas: 0xc2bcae, salon: 0xa0703f };
@@ -432,7 +433,7 @@ const chips = a => a.map(([t, c]) => `<span class="chip" style="--c:${c}"><i></i
 const FLOW_NEW = ['PA-SIS6-AP01', 'IDF4', 'SW01', 'RT01', 'ISP1', 'NET'];
 const STEPS = [
   { t: 'El edificio ED3', cam: [[-26, 30, 37], [1, 0, 1]], era: 'new', view: 'open', wifi: false, show: 'all',
-    h: `<p>El ED3 rodea un patio central. La planta baja ocupa todo el anillo y la planta alta está en el bloque del fondo, con SIS 5, SIS 6, el Salón Dorado y un aula más.</p>
+    h: `<p>El ED3 rodea un patio central. La planta baja ocupa todo el anillo y la planta alta está en el bloque del fondo, con SIS 4, SIS 5, el Salón Dorado y un aula más.</p>
     ${big([['1216', 'estudiantes con clases en el edificio'], ['282', 'estudiantes a la vez en el pico (miércoles, 14:00 a 16:00)'], ['204', 'de ellos en la planta alta'], ['17', 'puntos de acceso en el rediseño', CSS.pa]])}
     <p>Gira el modelo con el mouse o el dedo. Con los botones de arriba puedes quitar los techos, cortar el edificio en la planta baja, ocultar el cableado o ver la cobertura Wi-Fi.</p>
     ${chips([['Internet y proveedores', CSS.net], ['Borde', CSS.edge], ['Núcleo', CSS.core], ['Acceso planta alta', CSS.pa], ['Acceso planta baja', CSS.pb]])}
@@ -456,7 +457,7 @@ const STEPS = [
     <tr><td>IDF 1</td><td>CRS354-48P</td><td>L SIS 4, aula del fondo, patio</td></tr><tr><td>IDF 2</td><td>CRS328-24P</td><td>CISCO, CEISI, aula del ala oeste</td></tr>
     <tr><td>IDF 3</td><td>CRS328-24P</td><td>LLIKA, secretaría, docentes</td></tr><tr><td>IDF 4 (nuevo)</td><td>CRS328-24P</td><td>Toda la planta alta</td></tr></table>
     ${big([['2,4:1', 'sobresuscripción del IDF 1', CSS.pb], ['0,45:1', 'sobresuscripción del IDF 4', CSS.pa]])}
-    <p>El IDF 4 es un gabinete mural de 9U nuevo en la planta alta, con su propia UPS de 1500 VA.</p>` },
+    <p>El IDF 4 es un gabinete mural de 9U nuevo en la planta alta, entre SIS 4 y SIS 5, con su propia UPS de 1500 VA.</p>` },
   { t: 'Wi-Fi 6 según la ocupación', cam: [[-10, 36, 26], [2, 2, -3]], era: 'new', view: 'open', wifi: true, focus: ['pa', 'pb'], apLabels: true,
     h: `<p>Los 17 MikroTik cAP ax se ubicaron según cuántos estudiantes hay en cada aula a cada hora, no repartidos por igual.</p>
     ${big([['9', 'AP en la planta alta', CSS.pa], ['8', 'AP en la planta baja', CSS.pb], ['78', 'dispositivos por AP en SIS 6 en el pico', CSS.pa], ['59', 'dispositivos por AP en SIS 5', CSS.pa]])}
@@ -623,7 +624,7 @@ const short = d => d.t === 'ap' && d.e === 'new' ? d.id.replace(/^P[AB]-/, '') :
   try { buildModel(await loadModel()); buildRooms(); } catch (e) { $('load').textContent = 'No se pudo cargar el modelo del edificio.'; console.error(e); return; }
   $('load').remove();
   for (const d of D) makeDev(d);
-  for (const R of AMB) { const c = R.q.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]); addLabel(R.n, [c[0], c[1], R.z + 2.9], 'room'); LBL[LBL.length - 1].room = R.z; }
+  for (const R of AMB.filter(R => R.n)) { const c = R.q.reduce((s, p) => [s[0] + p[0] / 4, s[1] + p[1] / 4], [0, 0]); addLabel(R.n, [c[0], c[1], R.z + 2.9], 'room'); LBL[LBL.length - 1].room = R.z; }
   addLabel('Patio central', [10.5, 7.6, 0.2], 'room'); LBL[LBL.length - 1].room = 0;
   for (const d of D) addLabel(short(d), null, 'dev', CSS[d.l], d);
   dumpPos();
