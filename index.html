@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red del edificio ED3 en 3D</title>
+<meta name="claude:search" content="Maqueta 3D interactiva de un edificio universitario con patio central, sobre la que se dibuja el rediseño de su red: proveedores, borde, núcleo, gabinetes de acceso, puntos de acceso Wi-Fi y cámaras. Se recorre en nueve pasos guiados, se gira y se corta por planta, se consulta cada equipo y se simulan fallas para ver por dónde pasa el tráfico. Parecido a un gemelo digital o a una maqueta didáctica de redes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--ink:light-dark(#14161a,#eceef1);--mute:light-dark(#5b6270,#a3a9b4);--line:light-dark(#e3e5e9,#2a2e35);--card:light-dark(#ffffff,#171a1f);--sky:light-dark(#eef1f4,#1a1e24);--net:#7b828c;--edge:#e8731a;--core:#1f5fbf;--pa:#2e9a4a;--pb:#c99700;--bad:#d32f2f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:112%;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--core);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:100%}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+header h1{font-size:22px;font-weight:800}
+header p{margin:0;color:var(--mute);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button,.tog{border:0;background:transparent;padding:0 12px;min-height:40px;font-size:14px;font-weight:500}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tog{border:1px solid var(--line);border-radius:10px}
+.tog[aria-pressed=true]{background:light-dark(#eef3fb,#1d2633);border-color:var(--core)}
+</style>
+<div id="app">
+<header>
+  <div><h1>Red del edificio ED3</h1><p>Rediseño de infraestructura de red · INF-3642 Diseño de Redes · UTO-FNI</p></div>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Vista del edificio">
+      <button id="v-all" aria-pressed="true">Completo</button>
+      <button id="v-open" aria-pressed="false">Sin techos</button>
+      <button id="v-pb" aria-pressed="false">Planta baja</button>
+    </div>
+    <button class="tog" id="t-lbl" aria-pressed="true">Nombres</button>
+    <button class="tog" id="t-cab" aria-pressed="true">Cableado</button>
+    <button class="tog" id="t-wifi" aria-pressed="false">Cobertura Wi-Fi</button>
+    <button class="tog" id="t-edit" aria-pressed="false">Ajustar ubicaciones</button>
+  </div>
+</header>
+
+<style>
+aside{border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+#steps{display:flex;gap:4px;padding:12px 16px 0;flex-wrap:wrap}
+#steps button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:13px;font-weight:600}
+#steps button[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#card{flex:1;overflow:auto;padding:14px 16px 16px}
+#card h2{font-size:30px;font-weight:800;margin:4px 0 10px}
+#card .k{color:var(--mute);font-size:13px;font-weight:600}
+#card p{margin:0 0 12px}
+#card ul{margin:0 0 12px;padding-left:20px}
+#card li{margin-bottom:4px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.big div{border-top:3px solid var(--c,var(--ink));padding-top:6px}
+.big b{display:block;font:800 28px/1.05 Archivo,sans-serif;font-stretch:112%}
+.big span{font-size:13px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin:0 8px 6px 0}
+.chip i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-bottom:12px}
+td,th{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.acts button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.acts button[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.acts button.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#result{border-left:4px solid var(--c,var(--pa));padding:8px 12px;background:light-dark(#f6f7f9,#1b1f25);border-radius:0 8px 8px 0;font-size:15px;min-height:44px}
+nav.pn{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+nav.pn button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+nav.pn #next{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.small{font-size:13px;color:var(--mute)}
+</style>
+<aside aria-label="Recorrido del proyecto">
+  <div id="steps" role="tablist"></div>
+  <div id="card" aria-live="polite"><p class="small">Cargando el modelo del edificio…</p></div>
+  <nav class="pn"><button id="prev">Anterior</button><button id="next">Siguiente</button></nav>
+</aside>
+
+<style>
+#stage{position:relative;overflow:hidden;background:var(--sky)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-130%);white-space:nowrap;font-size:12px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--card);color:var(--ink);border:1px solid var(--c,var(--line));box-shadow:0 1px 3px #0002}
+.lb.room{background:transparent;border:0;box-shadow:none;font:700 13px Archivo,sans-serif;font-stretch:112%;color:light-dark(#3a3f48,#d3d7dd);text-shadow:0 0 4px var(--sky),0 0 2px var(--sky);transform:translate(-50%,-50%)}
+.lb.dev{border-left-width:4px}
+#info{position:absolute;right:12px;top:12px;width:300px;max-width:calc(100% - 24px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 6px 24px #0003;display:none;font-size:14px}
+#info h3{font-size:18px;margin-bottom:6px;padding-right:36px}
+#info .x{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;background:transparent;font-size:22px}
+#info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0}
+#info dt{color:var(--mute)}#info dd{margin:0}
+#edit{position:absolute;left:12px;bottom:12px;right:12px;max-width:520px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:none;font-size:14px}
+#edit textarea{width:100%;height:90px;font:12px/1.4 ui-monospace,monospace;margin:6px 0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+#edit button{min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-weight:600;color:var(--mute)}
+.hint{position:absolute;left:12px;top:12px;font-size:13px;color:var(--mute);background:var(--card);padding:4px 10px;border-radius:8px;border:1px solid var(--line)}
+@media (max-width:860px){
+ body{overflow:auto}
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 58vh auto;height:auto}
+ #stage{grid-row:2}aside{grid-row:3;border-right:0;border-top:1px solid var(--line)}
+ header h1{font-size:19px}.bar{margin-left:0}
+}
+</style>
+<main id="stage">
+  <div id="load">Cargando el modelo 3D… <span id="pct"></span></div>
+  <div id="labels"></div>
+  <div class="hint" id="hint">Arrastra para girar · rueda o pellizco para acercar · clic en un equipo para ver sus datos</div>
+  <div id="info" role="dialog" aria-label="Datos del equipo"><button class="x" id="info-x" aria-label="Cerrar">×</button><div id="info-b"></div></div>
+  <div id="edit">
+    <b>Ajustar ubicaciones</b> · Arrastra cualquier equipo para moverlo en su planta. Las posiciones se guardan en este navegador.
+    <textarea id="edit-t" readonly aria-label="Posiciones en JSON"></textarea>
+    <button id="edit-c">Copiar posiciones</button> <button id="edit-r">Volver a las originales</button> <span id="edit-m" class="small"></span>
+  </div>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
